@@ -1,0 +1,33 @@
+Do it in this order, in your project at supabase.com/dashboard.
+
+A. Create the tables (step 3)
+In VS Code, open supabase/migrations/0001_init.sql, press Ctrl+A, then Ctrl+C.
+In Supabase, click SQL Editor in the left sidebar and open a new query.
+Paste, then click Run. You should see "Success. No rows returned".
+Open another new query, paste this, and click Run:
+sql
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+Open Table Editor. You should see accounts, transactions, categories and the other tables.
+
+If you get already exists, some of the SQL was run before. Send me the message before deleting anything.
+
+B. Set up login (step 4)
+Go to Authentication → Sign In / Providers.
+Make sure Email is enabled.
+Turn off Confirm email for testing, then save.
+
+Skip the forgot-password email setup for now. Login and realtime work without it.
+
+C. Test realtime (step 5)
+Open your app and register a new account. If you registered before running the SQL, delete that user under Authentication → Users and register again, so the default categories get created.
+Keep the Dashboard screen open.
+In SQL Editor, run the two insert statements from step 5, replacing you@example.com in both places with the email you registered.
+Your app should show Wallet: ₱850.00 without refreshing. Run those inserts only once, or you'll get a second Wallet.
+D. Do these later
+
+Edge Functions (step 6): make the code edits in VS Code, then run the npx supabase ... commands in the VS Code terminal, not in SQL Editor. Your project ref is the first part of your URL: https://THIS-PART.supabase.co. You'll need a Gemini API key from Google AI Studio.
+
+Recurring transactions (step 7): go to Database → Extensions, search pg_cron and enable it. Then run the cron.schedule line in SQL Editor.
+
+Start with A to C. If something fails, send me a screenshot or the exact error, but hide any secret keys.
