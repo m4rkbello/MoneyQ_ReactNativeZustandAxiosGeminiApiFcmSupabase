@@ -1,18 +1,47 @@
-import { create } from 'zustand';
+import * as S from "@/services";
+import type * as T from "@/types/database";
+import { createCrudStore } from "./createCrudStore";
 
-type Row = { id: string; [k: string]: any };
-type Store = { items: Row[]; set: (r: Row[]) => void; add: (r: Row) => void; applyChange: (p: any) => void };
+export const useProfiles = createCrudStore<T.Profile, T.ProfileInput>(
+  S.profilesService,
+);
+export const useAccounts = createCrudStore<T.Account, T.AccountInput>(
+  S.accountsService,
+);
+export const useCategories = createCrudStore<T.Category, T.CategoryInput>(
+  S.categoriesService,
+);
+export const useTransactions = createCrudStore<
+  T.Transaction,
+  T.TransactionInput
+>(S.transactionsService);
+export const useBudgets = createCrudStore<T.Budget, T.BudgetInput>(
+  S.budgetsService,
+);
+export const useRecurring = createCrudStore<T.Recurring, T.RecurringInput>(
+  S.recurringService,
+);
+export const useGoals = createCrudStore<T.Goal, T.GoalInput>(S.goalsService);
+export const useGoalContributions = createCrudStore<
+  T.GoalContribution,
+  T.GoalContributionInput
+>(S.goalContributionsService);
+export const useDebts = createCrudStore<T.Debt, T.DebtInput>(S.debtsService);
+export const useDebtPayments = createCrudStore<
+  T.DebtPayment,
+  T.DebtPaymentInput
+>(S.debtPaymentsService);
+export const useAiInsights = createCrudStore<T.AiInsight, T.AiInsightInput>(
+  S.aiInsightsService,
+);
+export const useChatMessages = createCrudStore<
+  T.ChatMessage,
+  T.ChatMessageInput
+>(S.chatMessagesService);
+export const usePushTokens = createCrudStore<T.PushToken, T.PushTokenInput>(
+  S.pushTokensService,
+);
 
-const upsert = (items: Row[], r: Row) => [r, ...items.filter((i) => i.id !== r.id)];
-const makeStore = () => create<Store>((set) => ({
-  items: [],
-  set: (items) => set({ items }),
-  add: (r) => set((s) => ({ items: upsert(s.items, r) })),
-  applyChange: (p) => set((s) => ({
-    items: p.eventType === 'DELETE' ? s.items.filter((i) => i.id !== p.old.id) : upsert(s.items, p.new),
-  })),
-}));
+export { resetAllStores } from "./createCrudStore";
+export { useLabelOf, useRefs } from "./refs";
 
-export const useTransactions = makeStore();
-export const useAccounts = makeStore();
-export const useInsights = makeStore();

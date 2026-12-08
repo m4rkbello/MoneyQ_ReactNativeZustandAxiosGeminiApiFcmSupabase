@@ -1,14 +1,80 @@
-import { supabase } from '../lib/supabase';
+import type * as T from "@/types/database";
+import { createService } from "./crud";
 
-const unwrap = <T>({ data, error }: { data: T; error: any }) => { if (error) throw error; return data; };
-
-export const signIn = async (email: string, password: string) =>
-  unwrap(await supabase.auth.signInWithPassword({ email, password }));
-export const signUp = async (email: string, password: string) =>
-  unwrap(await supabase.auth.signUp({ email, password }));
-export const getAccounts = async () => unwrap(await supabase.from('v_account_balances').select('*'));
-export const getTransactions = async () =>
-  unwrap(await supabase.from('transactions').select('*').order('occurred_on', { ascending: false }).limit(100));
-export const addTransaction = async (t: Record<string, unknown>) =>
-  unwrap(await supabase.from('transactions').insert(t).select().single());
-export const generateInsights = async () => unwrap(await supabase.functions.invoke('generate-insights'));
+export const profilesService = createService<T.Profile, T.ProfileInput>({
+  table: "profiles",
+  order: { column: "created_at", ascending: false },
+});
+export const accountsService = createService<T.Account, T.AccountInput>({
+  table: "accounts",
+  order: { column: "created_at" },
+  searchColumns: ["name", "type"],
+});
+export const categoriesService = createService<T.Category, T.CategoryInput>({
+  table: "categories",
+  order: { column: "name" },
+  searchColumns: ["name", "kind"],
+});
+export const transactionsService = createService<
+  T.Transaction,
+  T.TransactionInput
+>({
+  table: "transactions",
+  order: [
+    { column: "occurred_on", ascending: false },
+    { column: "created_at", ascending: false },
+  ],
+  searchColumns: ["note", "type"],
+});
+export const budgetsService = createService<T.Budget, T.BudgetInput>({
+  table: "budgets",
+  order: { column: "monthly_limit", ascending: false },
+});
+export const recurringService = createService<T.Recurring, T.RecurringInput>({
+  table: "recurring_transactions",
+  order: { column: "next_run" },
+  searchColumns: ["note", "type"],
+});
+export const goalsService = createService<T.Goal, T.GoalInput>({
+  table: "goals",
+  order: { column: "name" },
+  searchColumns: ["name"],
+});
+export const goalContributionsService = createService<
+  T.GoalContribution,
+  T.GoalContributionInput
+>({
+  table: "goal_contributions",
+  order: { column: "created_at", ascending: false },
+});
+export const debtsService = createService<T.Debt, T.DebtInput>({
+  table: "debts",
+  order: { column: "person" },
+  searchColumns: ["person"],
+});
+export const debtPaymentsService = createService<
+  T.DebtPayment,
+  T.DebtPaymentInput
+>({
+  table: "debt_payments",
+  order: { column: "paid_on", ascending: false },
+});
+export const aiInsightsService = createService<T.AiInsight, T.AiInsightInput>({
+  table: "ai_insights",
+  order: { column: "created_at", ascending: false },
+  searchColumns: ["title", "summary", "kind"],
+});
+export const chatMessagesService = createService<
+  T.ChatMessage,
+  T.ChatMessageInput
+>({
+  table: "chat_messages",
+  order: { column: "created_at", ascending: false },
+  searchColumns: ["content"],
+});
+export const pushTokensService = createService<T.PushToken, T.PushTokenInput>({
+  table: "push_tokens",
+  pk: "token",
+  order: { column: "token" },
+  searchColumns: ["token"],
+});
