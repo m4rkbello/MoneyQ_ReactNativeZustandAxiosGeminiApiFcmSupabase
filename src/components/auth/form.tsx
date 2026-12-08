@@ -1,56 +1,138 @@
-import { type ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { useState, type ReactNode } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  useColorScheme,
+  View,
+} from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { AuthColors } from "@/constants/brand";
 
-export function Screen({ title, children }: { title: string; children: ReactNode }) {
+export function useAuthColors() {
+  return AuthColors[useColorScheme() === "dark" ? "dark" : "light"];
+}
+
+export function Screen({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const c = useAuthColors();
   return (
-    <ThemedView style={styles.screen}>
-      <KeyboardAvoidingView behavior="padding" style={styles.box}>
-        <ThemedText type="subtitle">{title}</ThemedText>
-        {children}
-      </KeyboardAvoidingView>
-    </ThemedView>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: c.background }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={s.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[s.brand, { color: c.accent }]}>MoneyQ</Text>
+        <Text style={[s.title, { color: c.text }]}>{title}</Text>
+        <View
+          style={[s.card, { backgroundColor: c.card, borderColor: c.border }]}
+        >
+          {children}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 export function Field(props: TextInputProps) {
-  const theme = useTheme();
+  const c = useAuthColors();
+  const [focused, setFocused] = useState(false);
   return (
     <TextInput
       autoCapitalize="none"
-      placeholderTextColor={theme.textSecondary}
-      style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+      placeholderTextColor={c.placeholder}
       {...props}
+      onFocus={(e) => {
+        setFocused(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        props.onBlur?.(e);
+      }}
+      style={[
+        s.input,
+        {
+          color: c.text,
+          borderColor: focused ? c.focus : c.border,
+          backgroundColor: c.background,
+        },
+        props.style,
+      ]}
     />
   );
 }
 
-export function Submit({ label, onPress }: { label: string; onPress: () => Promise<void> }) {
+export function Submit({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => Promise<void>;
+}) {
+  const c = useAuthColors();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+
   const run = async () => {
     setBusy(true);
-    setError('');
-    try { await onPress(); } catch (e: any) { setError(e.message); }
-    setBusy(false);
+    setError("");
+    try {
+      await onPress();
+    } catch (e: any) {
+      setError(e?.message ?? "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
   };
+
   return (
-    <>
-      {!!error && <ThemedText type="small">{error}</ThemedText>}
-      <Pressable disabled={busy} onPress={run} style={[styles.button, busy && { opacity: 0.5 }]}>
-        <ThemedText style={{ color: '#fff' }}>{busy ? 'Please wait…' : label}</ThemedText>
+    <View style={{ gap: 8 }}>
+      {!!error && <Text style={{ color: c.error }}>{error}</Text>}
+      <Pressable
+        onPress={run}
+        disabled={busy}
+        style={({ pressed }) => [
+          s.button,
+          { backgroundColor: c.button, opacity: pressed || busy ? 0.7 : 1 },
+        ]}
+      >
+        {busy ? (
+          <ActivityIndicator color={c.buttonText} />
+        ) : (
+          <Text style={[s.buttonText, { color: c.buttonText }]}>{label}</Text>
+        )}
       </Pressable>
-    </>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.four },
-  box: { width: '100%', maxWidth: 400, gap: Spacing.three },
-  input: { padding: Spacing.three, borderRadius: Spacing.two, fontSize: 16 },
-  button: { backgroundColor: '#0274df', padding: Spacing.three, borderRadius: Spacing.two, alignItems: 'center' },
+const s = StyleSheet.create({
+  scroll: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
+  brand: { fontSize: 18, fontWeight: "700", letterSpacing: 1 },
+  title: { fontSize: 32, fontWeight: "700", marginBottom: 8 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 20, gap: 14 },
+  input: {
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+  },
+  button: { borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  buttonText: { fontSize: 16, fontWeight: "700" },
 });
