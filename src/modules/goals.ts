@@ -1,7 +1,7 @@
 import { useGoals } from "@/stores";
 import type { Goal, GoalInput } from "@/types/database";
 import { formatMoney } from "@/utils/format";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const goalsModule = defineModule<Goal, GoalInput>({
   table: "goals",

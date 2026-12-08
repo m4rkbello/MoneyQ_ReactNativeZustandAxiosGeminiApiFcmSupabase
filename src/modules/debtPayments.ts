@@ -1,7 +1,7 @@
 import { useDebtPayments } from "@/stores";
 import type { DebtPayment, DebtPaymentInput } from "@/types/database";
 import { formatMoney, todayLocal } from "@/utils/format";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const debtPaymentsModule = defineModule<DebtPayment, DebtPaymentInput>({
   table: "debt_payments",

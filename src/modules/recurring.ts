@@ -1,7 +1,7 @@
 import { useRecurring } from "@/stores";
 import type { Recurring, RecurringInput } from "@/types/database";
 import { formatMoney, todayLocal } from "@/utils/format";
-import { defineModule, opts } from "./helpers";
+import { defineModule, opts } from "../modules/helper";
 
 export const recurringModule = defineModule<Recurring, RecurringInput>({
   table: "recurring_transactions",

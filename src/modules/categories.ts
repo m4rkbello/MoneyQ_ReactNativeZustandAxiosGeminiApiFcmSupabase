@@ -1,7 +1,7 @@
 import { useCategories } from "@/stores";
 import type { Category, CategoryInput } from "@/types/database";
 import { cap } from "@/utils/format";
-import { defineModule, opts } from "./helpers";
+import { defineModule, opts } from "../modules/helper";
 
 export const categoriesModule = defineModule<Category, CategoryInput>({
   table: "categories",

@@ -1,6 +1,6 @@
 import { useProfiles } from "@/stores";
 import type { Profile, ProfileInput } from "@/types/database";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const profilesModule = defineModule<Profile, ProfileInput>({
   table: "profiles",

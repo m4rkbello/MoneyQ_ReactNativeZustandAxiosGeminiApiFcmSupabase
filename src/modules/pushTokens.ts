@@ -1,6 +1,6 @@
 import { usePushTokens } from "@/stores";
 import type { PushToken, PushTokenInput } from "@/types/database";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const pushTokensModule = defineModule<PushToken, PushTokenInput>({
   table: "push_tokens",

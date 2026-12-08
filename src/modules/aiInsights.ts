@@ -1,7 +1,7 @@
 import { useAiInsights } from "@/stores";
 import type { AiInsight, AiInsightInput } from "@/types/database";
 import { cap } from "@/utils/format";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const aiInsightsModule = defineModule<AiInsight, AiInsightInput>({
   table: "ai_insights",

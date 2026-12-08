@@ -1,7 +1,7 @@
 import { useChatMessages } from "@/stores";
 import type { ChatMessage, ChatMessageInput } from "@/types/database";
 import { cap } from "@/utils/format";
-import { defineModule, opts } from "./helpers";
+import { defineModule, opts } from "../modules/helper";
 
 export const chatMessagesModule = defineModule<ChatMessage, ChatMessageInput>({
   table: "chat_messages",

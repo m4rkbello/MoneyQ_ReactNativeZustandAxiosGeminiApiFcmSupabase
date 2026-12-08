@@ -1,7 +1,7 @@
 import { useBudgets } from "@/stores";
 import type { Budget, BudgetInput } from "@/types/database";
 import { formatMoney } from "@/utils/format";
-import { defineModule } from "./helpers";
+import { defineModule } from "../modules/helper";
 
 export const budgetsModule = defineModule<Budget, BudgetInput>({
   table: "budgets",

@@ -1,7 +1,7 @@
 import { useTransactions } from "@/stores";
 import type { Transaction, TransactionInput } from "@/types/database";
 import { cap, formatMoney, todayLocal } from "@/utils/format";
-import { defineModule, opts } from "./helpers";
+import { defineModule, opts } from "../modules/helper";
 
 export const transactionsModule = defineModule<Transaction, TransactionInput>({
   table: "transactions",

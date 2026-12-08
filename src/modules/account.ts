@@ -1,7 +1,7 @@
 import { useAccounts } from "@/stores";
 import type { Account, AccountInput } from "@/types/database";
 import { cap, formatMoney } from "@/utils/format";
-import { defineModule, opts } from "./helpers";
+import { defineModule, opts } from "../modules/helper";
 
 export const accountsModule = defineModule<Account, AccountInput>({
   table: "accounts",
