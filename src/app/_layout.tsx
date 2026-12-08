@@ -1,12 +1,14 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import * as Linking from "expo-linking";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import { useColorScheme } from "react-native";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { supabase } from '@/lib/supabase';
-import { useAccounts, useInsights, useTransactions } from '@/stores';
-import { useAuth } from '@/stores/auth';
+import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { createSessionFromUrl } from "@/lib/auth-link";
+import { supabase } from "@/lib/supabase";
+import { useAccounts, useInsights, useTransactions } from "@/stores";
+import { useAuth } from "@/stores/auth";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,10 +17,16 @@ export default function RootLayout() {
   const { session, ready, recovering } = useAuth();
   const signedIn = !!session && !recovering;
 
+  // Handle the email confirmation link (native)
+  const url = Linking.useLinkingURL();
+  useEffect(() => {
+    if (url) createSessionFromUrl(url);
+  }, [url]);
+
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       useAuth.setState({ session, ready: true });
-      if (event === 'SIGNED_OUT') {
+      if (event === "SIGNED_OUT") {
         useTransactions.getState().set([]);
         useAccounts.getState().set([]);
         useInsights.getState().set([]);
@@ -30,7 +38,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={signedIn}>
