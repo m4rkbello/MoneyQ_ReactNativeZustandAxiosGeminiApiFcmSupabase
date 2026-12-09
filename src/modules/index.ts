@@ -1,17 +1,17 @@
-import { accountsModule } from "../modules/account";
-import { aiInsightsModule } from "../modules/aiInsights";
-import { budgetsModule } from "../modules/budgets";
-import { categoriesModule } from "../modules/categories";
-import { chatMessagesModule } from "../modules/chatMessages";
-import { debtPaymentsModule } from "../modules/debtPayments";
-import { debtsModule } from "../modules/debts";
-import { goalContributionsModule } from "../modules/goalContributions";
-import { goalsModule } from "../modules/goals";
-import { profilesModule } from "../modules/profile";
-import { pushTokensModule } from "../modules/pushTokens";
-import { recurringModule } from "../modules/recurring";
-import { transactionsModule } from "../modules/transactions";
-import type { CrudModule } from "../modules/type";
+import { accountsModule } from "./account";
+import { aiInsightsModule } from "./aiInsights";
+import { budgetsModule } from "./budgets";
+import { categoriesModule } from "./categories";
+import { chatMessagesModule } from "./chatMessages";
+import { debtPaymentsModule } from "./debtPayments";
+import { debtsModule } from "./debts";
+import { goalContributionsModule } from "./goalContributions";
+import { goalsModule } from "./goals";
+import { profilesModule } from "./profile";
+import { pushTokensModule } from "./pushTokens";
+import { recurringModule } from "./recurring";
+import { transactionsModule } from "./transactions";
+import type { CrudModule } from "./type";
 
 export const MODULE_LIST: CrudModule[] = [
   transactionsModule,
