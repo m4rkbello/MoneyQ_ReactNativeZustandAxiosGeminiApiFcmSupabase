@@ -1,60 +1,52 @@
-import { DrawerContentScrollView } from "@react-navigation/drawer";
-import { router, type Href } from "expo-router";
-import { Drawer } from "expo-router/drawer";
-import { Pressable, Text } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
+import { MenuButton } from "@/components/menu-button";
 import { useBrand } from "@/hooks/use-brand";
-import { supabase } from "@/lib/supabase";
-import { MODULE_LIST } from "@/modules";
+import { useRealtime } from "@/hooks/useRealtime";
+import { useAuth } from "@/stores/auth";
 
-function Sidebar(props: any) {
-  const c = useBrand();
-  const go = (href: string) => {
-    router.push(href as Href);
-    props.navigation.closeDrawer();
-  };
-  return (
-    <DrawerContentScrollView {...props} style={{ backgroundColor: c.card }}>
-      <Text
-        style={{
-          color: c.accent,
-          fontSize: 20,
-          fontWeight: "700",
-          padding: 16,
-        }}
-      >
-        MoneyQ
-      </Text>
-      <Pressable onPress={() => go("/")} style={{ padding: 16 }}>
-        <Text style={{ color: c.text, fontWeight: "600" }}>Dashboard</Text>
-      </Pressable>
-      {MODULE_LIST.map((m) => (
-        <Pressable
-          key={m.table}
-          onPress={() => go(`/crud/${m.table}`)}
-          style={{ padding: 16 }}
-        >
-          <Text style={{ color: c.text }}>{m.title}</Text>
-        </Pressable>
-      ))}
-      <Pressable
-        onPress={() => supabase.auth.signOut()}
-        style={{ padding: 16 }}
-      >
-        <Text style={{ color: c.error }}>Log out</Text>
-      </Pressable>
-    </DrawerContentScrollView>
+const icon =
+  (name: keyof typeof Ionicons.glyphMap) =>
+  ({ color, size }: { color: string; size: number }) => (
+    <Ionicons name={name} size={size} color={color} />
   );
-}
 
-export default function AppLayout() {
+export default function TabsLayout() {
+  useRealtime(useAuth((s) => s.session?.user.id));
+  const c = useBrand();
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <Drawer drawerContent={Sidebar} screenOptions={{ headerShown: false }}>
-        <Drawer.Screen name="(tabs)" options={{ title: "Home" }} />
-        <Drawer.Screen name="crud" options={{ title: "Manage data" }} />
-      </Drawer>
-    </GestureHandlerRootView>
+    <Tabs
+      screenOptions={{
+        headerShown: true,
+        headerLeft: () => <MenuButton />,
+        headerStyle: { backgroundColor: c.card },
+        headerTintColor: c.text,
+        sceneStyle: { backgroundColor: c.background },
+        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
+        tabBarActiveTintColor: c.focus,
+        tabBarInactiveTintColor: c.placeholder,
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{ title: "Dashboard", tabBarIcon: icon("home-outline") }}
+      />
+      <Tabs.Screen
+        name="transactions"
+        options={{
+          title: "Transactions",
+          tabBarIcon: icon("swap-horizontal-outline"),
+        }}
+      />
+      <Tabs.Screen
+        name="accounts"
+        options={{ title: "Accounts", tabBarIcon: icon("wallet-outline") }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{ title: "More", tabBarIcon: icon("grid-outline") }}
+      />
+    </Tabs>
   );
 }
