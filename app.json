@@ -34,7 +34,8 @@
           "imageWidth": 76
         }
       ],
-      "expo-build-properties"
+      "expo-build-properties",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
