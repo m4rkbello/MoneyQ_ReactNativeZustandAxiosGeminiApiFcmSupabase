@@ -1,75 +1,60 @@
-import * as Linking from "expo-linking";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { DrawerContentScrollView } from "@react-navigation/drawer";
+import { router, type Href } from "expo-router";
+import { Drawer } from "expo-router/drawer";
+import { Pressable, Text } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import { createSessionFromUrl } from "@/lib/auth-link";
+import { useBrand } from "@/hooks/use-brand";
 import { supabase } from "@/lib/supabase";
-import {
-  resetAllStores,
-  useAccounts,
-  useInsights,
-  useTransactions,
-} from "@/stores";
-import { useAuth } from "@/stores/auth";
+import { MODULE_LIST } from "@/modules";
 
-useEffect(() => {
-  supabase.auth.getSession().then(({ data }) => {
-    useAuth.setState((s) =>
-      s.ready ? s : { session: data.session, ready: true },
-    );
-  });
-
-  const { data } = supabase.auth.onAuthStateChange((event, session) => {
-    useAuth.setState({ session, ready: true });
-    if (event === "SIGNED_OUT") {
-      resetAllStores();
-      useAuth.setState({ recovering: false });
-    }
-  });
-  return () => data.subscription.unsubscribe();
-}, []);
-
-SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  const scheme = useColorScheme();
-  const { session, ready, recovering } = useAuth();
-  const signedIn = !!session && !recovering;
-
-  // Handle the email confirmation link (native)
-  const url = Linking.useLinkingURL();
-  useEffect(() => {
-    if (url) createSessionFromUrl(url);
-  }, [url]);
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      useAuth.setState({ session, ready: true });
-      if (event === "SIGNED_OUT") {
-        useTransactions.getState().set([]);
-        useAccounts.getState().set([]);
-        useInsights.getState().set([]);
-      }
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  if (!ready) return null;
-
+function Sidebar(props: any) {
+  const c = useBrand();
+  const go = (href: string) => {
+    router.push(href as Href);
+    props.navigation.closeDrawer();
+  };
   return (
-    <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-      </Stack>
-    </ThemeProvider>
+    <DrawerContentScrollView {...props} style={{ backgroundColor: c.card }}>
+      <Text
+        style={{
+          color: c.accent,
+          fontSize: 20,
+          fontWeight: "700",
+          padding: 16,
+        }}
+      >
+        MoneyQ
+      </Text>
+      <Pressable onPress={() => go("/")} style={{ padding: 16 }}>
+        <Text style={{ color: c.text, fontWeight: "600" }}>Dashboard</Text>
+      </Pressable>
+      {MODULE_LIST.map((m) => (
+        <Pressable
+          key={m.table}
+          onPress={() => go(`/crud/${m.table}`)}
+          style={{ padding: 16 }}
+        >
+          <Text style={{ color: c.text }}>{m.title}</Text>
+        </Pressable>
+      ))}
+      <Pressable
+        onPress={() => supabase.auth.signOut()}
+        style={{ padding: 16 }}
+      >
+        <Text style={{ color: c.error }}>Log out</Text>
+      </Pressable>
+    </DrawerContentScrollView>
+  );
+}
+
+export default function AppLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Drawer drawerContent={Sidebar} screenOptions={{ headerShown: false }}>
+        <Drawer.Screen name="(tabs)" options={{ title: "Home" }} />
+        <Drawer.Screen name="crud" options={{ title: "Manage data" }} />
+      </Drawer>
+    </GestureHandlerRootView>
   );
 }
