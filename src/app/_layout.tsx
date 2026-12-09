@@ -7,8 +7,30 @@ import { useColorScheme } from "react-native";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { createSessionFromUrl } from "@/lib/auth-link";
 import { supabase } from "@/lib/supabase";
-import { useAccounts, useInsights, useTransactions } from "@/stores";
+import {
+  resetAllStores,
+  useAccounts,
+  useInsights,
+  useTransactions,
+} from "@/stores";
 import { useAuth } from "@/stores/auth";
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    useAuth.setState((s) =>
+      s.ready ? s : { session: data.session, ready: true },
+    );
+  });
+
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    useAuth.setState({ session, ready: true });
+    if (event === "SIGNED_OUT") {
+      resetAllStores();
+      useAuth.setState({ recovering: false });
+    }
+  });
+  return () => data.subscription.unsubscribe();
+}, []);
 
 SplashScreen.preventAutoHideAsync();
 
