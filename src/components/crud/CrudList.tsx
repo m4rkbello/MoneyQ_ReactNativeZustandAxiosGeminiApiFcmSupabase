@@ -1,20 +1,20 @@
 import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Pressable,
-    RefreshControl,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  Text,
+  View,
 } from "react-native";
 
 import { ListRow } from "@/components/crud/ListRow";
 import { SearchBar } from "@/components/crud/SearchBar";
 import { useBrand } from "@/hooks/use-brand";
 import { useDebounce } from "@/hooks/use-debounce";
-import type { CrudModule } from "@/modules/types";
+import type { CrudModule } from "@/modules/type";
 import { useLabelOf, useRefs } from "@/stores";
 
 export function CrudList({ mod }: { mod: CrudModule }) {
