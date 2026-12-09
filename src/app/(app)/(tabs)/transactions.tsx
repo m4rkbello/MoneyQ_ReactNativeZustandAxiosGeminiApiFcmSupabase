@@ -1,6 +1,6 @@
-// (tabs)/transactions.tsx
 import { CrudList } from "@/components/crud/CrudList";
 import { transactionsModule } from "@/modules/transactions";
-export default function Screen() {
+
+export default function TransactionsScreen() {
   return <CrudList mod={transactionsModule} />;
 }
