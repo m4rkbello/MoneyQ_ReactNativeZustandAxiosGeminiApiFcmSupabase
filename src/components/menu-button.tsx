@@ -1,19 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
-import { DrawerActions, useNavigation } from "@react-navigation/native";
+import {
+  DrawerActions,
+  type NavigationProp,
+  type ParamListBase,
+} from "@react-navigation/native";
 import { Pressable } from "react-native";
 
-import { useBrand } from "@/hooks/use-brand";
-
-export function MenuButton() {
-  const navigation = useNavigation();
-  const c = useBrand();
+export function MenuButton({
+  navigation,
+  color,
+}: {
+  navigation: NavigationProp<ParamListBase>;
+  color?: string;
+}) {
   return (
     <Pressable
       onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
       hitSlop={8}
-      style={{ marginHorizontal: 12 }}
+      style={{ marginLeft: 16 }}
     >
-      <Ionicons name="menu" size={24} color={c.text} />
+      <Ionicons name="menu" size={24} color={color} />
     </Pressable>
   );
 }
