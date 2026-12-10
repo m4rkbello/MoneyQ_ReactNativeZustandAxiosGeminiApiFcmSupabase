@@ -1,4 +1,3 @@
-// src/app/(app)/crud/_layout.tsx
 import { Stack } from "expo-router";
 
 import { MenuButton } from "@/components/menu-button";
@@ -16,7 +15,12 @@ export default function CrudLayout() {
     >
       <Stack.Screen
         name="index"
-        options={{ title: "Manage data", headerLeft: () => <MenuButton /> }}
+        options={({ navigation }) => ({
+          title: "Manage data",
+          headerLeft: ({ tintColor }) => (
+            <MenuButton navigation={navigation} color={tintColor} />
+          ),
+        })}
       />
       <Stack.Screen name="[table]/index" options={{ title: "Records" }} />
       <Stack.Screen name="[table]/[id]" options={{ title: "Edit record" }} />
