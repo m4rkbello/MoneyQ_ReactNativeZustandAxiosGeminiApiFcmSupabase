@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useEffect } from "react";
 
 import { MenuButton } from "@/components/menu-button";
 import { useBrand } from "@/hooks/use-brand";
 import { useRealtime } from "@/hooks/useRealtime";
+import { registerPush } from "@/lib/push";
 import { useAuth } from "@/stores/auth";
 
 const icon =
@@ -13,22 +15,44 @@ const icon =
   );
 
 export default function TabsLayout() {
-  useRealtime(useAuth((s) => s.session?.user.id));
+  const uid = useAuth((s) => s.session?.user.id);
+  useRealtime(uid);
   const c = useBrand();
+
+  useEffect(() => {
+    if (uid) void registerPush();
+  }, [uid]);
+
   return (
     <Tabs
-      screenOptions={{
+      screenOptions={({ navigation }) => ({
         headerShown: true,
-        headerLeft: () => <MenuButton />, // moved here, replaces DrawerToggleButton
+        headerLeft: () => <MenuButton navigation={navigation} />,
         headerStyle: { backgroundColor: c.card },
         headerTintColor: c.text,
         sceneStyle: { backgroundColor: c.background },
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-        tabBarActiveTintColor: c.focus,
-        tabBarInactiveTintColor: c.placeholder,
-      }}
+      })}
     >
-      {/* Tabs.Screen entries unchanged */}
+      <Tabs.Screen
+        name="index"
+        options={{ title: "Dashboard", tabBarIcon: icon("home") }}
+      />
+      <Tabs.Screen
+        name="transactions"
+        options={{ title: "Transactions", tabBarIcon: icon("swap-vertical") }}
+      />
+      <Tabs.Screen
+        name="accounts"
+        options={{ title: "Accounts", tabBarIcon: icon("wallet") }}
+      />
+      <Tabs.Screen
+        name="insights"
+        options={{ title: "Insights", tabBarIcon: icon("sparkles") }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{ title: "More", tabBarIcon: icon("grid") }}
+      />
     </Tabs>
   );
 }
