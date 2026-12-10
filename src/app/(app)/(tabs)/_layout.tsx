@@ -27,7 +27,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ navigation }) => ({
         headerShown: true,
-        headerLeft: () => <MenuButton navigation={navigation} />,
+        headerLeft: ({ tintColor }) => (
+          <MenuButton navigation={navigation} color={tintColor} />
+        ),
         headerStyle: { backgroundColor: c.card },
         headerTintColor: c.text,
         sceneStyle: { backgroundColor: c.background },
