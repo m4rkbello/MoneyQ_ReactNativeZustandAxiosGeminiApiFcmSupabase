@@ -1,52 +1,54 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 
-import { MenuButton } from "@/components/menu-button";
 import { useBrand } from "@/hooks/use-brand";
-import { useRealtime } from "@/hooks/useRealtime";
+import { supabase } from "@/lib/supabase";
+import { resetAllStores } from "@/stores";
 import { useAuth } from "@/stores/auth";
 
-const icon =
-  (name: keyof typeof Ionicons.glyphMap) =>
-  ({ color, size }: { color: string; size: number }) => (
-    <Ionicons name={name} size={size} color={color} />
-  );
-
-export default function TabsLayout() {
-  useRealtime(useAuth((s) => s.session?.user.id));
+export default function RootLayout() {
   const c = useBrand();
+  const session = useAuth((s) => s.session);
+  const ready = useAuth((s) => s.ready);
+  const recovering = useAuth((s) => s.recovering);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      useAuth.setState({ session: data.session, ready: true });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      useAuth.setState({ session: s });
+      if (event === "SIGNED_OUT") resetAllStores();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const loggedIn = !!session && !recovering;
+
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: true,
-        headerLeft: () => <MenuButton />,
-        headerStyle: { backgroundColor: c.card },
-        headerTintColor: c.text,
-        sceneStyle: { backgroundColor: c.background },
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
-        tabBarActiveTintColor: c.focus,
-        tabBarInactiveTintColor: c.placeholder,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Dashboard", tabBarIcon: icon("home-outline") }}
-      />
-      <Tabs.Screen
-        name="transactions"
-        options={{
-          title: "Transactions",
-          tabBarIcon: icon("swap-horizontal-outline"),
-        }}
-      />
-      <Tabs.Screen
-        name="accounts"
-        options={{ title: "Accounts", tabBarIcon: icon("wallet-outline") }}
-      />
-      <Tabs.Screen
-        name="more"
-        options={{ title: "More", tabBarIcon: icon("grid-outline") }}
-      />
-    </Tabs>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={loggedIn}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!loggedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      {!ready && (
+        <View
+          style={{
+            position: "absolute",
+            inset: 0,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: c.background,
+          }}
+        >
+          <ActivityIndicator color={c.focus} />
+        </View>
+      )}
+    </>
   );
 }
