@@ -26,29 +26,29 @@ export default function RootLayout() {
 
   const loggedIn = !!session && !recovering;
 
+  if (!ready) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: c.background,
+        }}
+      >
+        <ActivityIndicator color={c.text} />
+      </View>
+    );
+  }
+
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={loggedIn}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-        <Stack.Protected guard={!loggedIn}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-      </Stack>
-      {!ready && (
-        <View
-          style={{
-            position: "absolute",
-            inset: 0,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: c.background,
-          }}
-        >
-          <ActivityIndicator color={c.focus} />
-        </View>
-      )}
-    </>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={loggedIn}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!loggedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   );
 }
