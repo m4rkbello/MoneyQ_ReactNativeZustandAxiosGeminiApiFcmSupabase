@@ -6,9 +6,6 @@ import "react-native-url-polyfill/auto";
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-console.log("SUPABASE URL =", JSON.stringify(url));
-console.log("SUPABASE KEY starts with =", JSON.stringify(key?.slice(0, 15)));
-
 function makeClient() {
   try {
     return createClient(url!, key!, {
@@ -22,7 +19,7 @@ function makeClient() {
   } catch (e: any) {
     const message = `Supabase setup failed: ${e.message} (URL received: ${JSON.stringify(url)})`;
     console.error(message);
-    throw new Error(message); // shows on the red error screen
+    throw new Error(message);
   }
 }
 
