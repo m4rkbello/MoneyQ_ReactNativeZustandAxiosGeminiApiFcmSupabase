@@ -1,30 +1,20 @@
-import { Link, type Href } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text } from "react-native";
 
+import { ModuleMenu } from "@/components/crud/ModuleMenu";
 import { useBrand } from "@/hooks/use-brand";
-import { MODULE_LIST } from "@/modules";
+import { supabase } from "@/lib/supabase";
 
 export default function More() {
   const c = useBrand();
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
-      {MODULE_LIST.map((m) => (
-        <Link key={m.table} href={`/crud/${m.table}` as Href} asChild>
-          <View
-            style={{
-              backgroundColor: c.card,
-              borderColor: c.border,
-              borderWidth: 1,
-              borderRadius: 14,
-              padding: 16,
-            }}
-          >
-            <Text style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>
-              {m.title}
-            </Text>
-          </View>
-        </Link>
-      ))}
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+      <ModuleMenu />
+      <Pressable
+        onPress={() => supabase.auth.signOut()}
+        style={{ alignItems: "center", padding: 14 }}
+      >
+        <Text style={{ color: c.error, fontWeight: "700" }}>Sign out</Text>
+      </Pressable>
     </ScrollView>
   );
 }
