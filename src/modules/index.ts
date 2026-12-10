@@ -11,7 +11,7 @@ import { profilesModule } from "./profile";
 import { pushTokensModule } from "./pushTokens";
 import { recurringModule } from "./recurring";
 import { transactionsModule } from "./transactions";
-import type { CrudModule } from "./type";
+import type { CrudModule } from "./types";
 
 export const MODULE_LIST: CrudModule[] = [
   transactionsModule,
