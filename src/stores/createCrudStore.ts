@@ -23,13 +23,13 @@ export interface CrudState<Row, Input> {
 
 const resets: (() => void)[] = [];
 export const registerReset = (fn: () => void) => resets.push(fn);
-/** Call on sign-out so the next user never sees the previous user's data. */
+
 export const resetAllStores = () => resets.forEach((r) => r());
 
 export function createCrudStore<Row extends Record<string, any>, Input>(
   service: CrudService<Row, Input>,
 ) {
-  let req = 0; // guards against out-of-order responses (fast typing in search)
+  let req = 0;
   const initial = {
     items: [] as Row[],
     query: "",
@@ -112,7 +112,6 @@ export function createCrudStore<Row extends Record<string, any>, Input>(
       return row;
     },
 
-    // Optimistic: remove from the list immediately, roll back if the server refuses.
     remove: async (id) => {
       const prev = get().items;
       set({ items: prev.filter((r) => String(r[service.pk]) !== id) });
