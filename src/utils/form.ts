@@ -17,14 +17,13 @@ export function rowToValues(fields: FieldDef[], row: Values): Values {
   return v;
 }
 
-/** Validates and converts form strings into the exact shape Supabase expects. */
 export function valuesToPayload(fields: FieldDef[], values: Values): Values {
   const out: Values = {};
   for (const f of fields) {
     if (f.showIf && !f.showIf(values)) {
       out[f.key] = null;
       continue;
-    } // hidden fields are cleared
+    }
     let v = values[f.key];
     if (f.type === "bool") {
       out[f.key] = !!v;
