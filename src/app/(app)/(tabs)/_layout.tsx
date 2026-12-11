@@ -1,11 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { useEffect } from "react";
 
 import { MenuButton } from "@/components/menu-button";
 import { useBrand } from "@/hooks/use-brand";
 import { useRealtime } from "@/hooks/useRealtime";
-import { registerPush } from "@/lib/push";
 import { useAuth } from "@/stores/auth";
 
 const icon =
@@ -18,10 +16,6 @@ export default function TabsLayout() {
   const uid = useAuth((s) => s.session?.user.id);
   useRealtime(uid);
   const c = useBrand();
-
-  useEffect(() => {
-    if (uid) void registerPush();
-  }, [uid]);
 
   return (
     <Tabs
